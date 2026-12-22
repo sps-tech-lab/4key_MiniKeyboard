@@ -6,7 +6,9 @@
 //Includes
 #include "led.h"
 #include "neo.h"
-#include <Arduino.h>
+#include <stddef.h>
+#include "bsp.h"
+#include "system.h"
 
 
 //Patterns functions
@@ -43,14 +45,11 @@ struct rgb_s{
   * @brief      RGB color interpolation
   **************************************************************************************************
 **/
-struct rgb_s interpolateColors(const struct rgb_s *color1, const struct rgb_s *color2, int t, int maxSteps) {
-    struct rgb_s result;
-    
-    result.red = color1->red + ((t * (color2->red - color1->red)) / maxSteps);
-    result.green = color1->green + ((t * (color2->green - color1->green)) / maxSteps);
-    result.blue = color1->blue + ((t * (color2->blue - color1->blue)) / maxSteps);
-
-    return result;
+static void interpolateColors(struct rgb_s *result, const struct rgb_s *color1, const struct rgb_s *color2, int t, int maxSteps) {
+    //SDCC (mcs51) cannot return structs by value, so the result goes through a pointer
+    result->red   = color1->red   + ((t * (color2->red   - color1->red))   / maxSteps);
+    result->green = color1->green + ((t * (color2->green - color1->green)) / maxSteps);
+    result->blue  = color1->blue  + ((t * (color2->blue  - color1->blue))  / maxSteps);
 }
 
 /**
@@ -60,11 +59,7 @@ struct rgb_s interpolateColors(const struct rgb_s *color1, const struct rgb_s *c
 **/
 void LED_DebugBlink( bool state ){
 #if DEBUG_LED
-  if( state == true ){
-    digitalWrite(DBG_LED_PIN, 1);
-  }else{
-    digitalWrite(DBG_LED_PIN, 0);
-  }
+  DBG_LED = state ? 1 : 0;
 #endif
 }
 
@@ -177,7 +172,7 @@ void LED_Portal( void ){
       step--;
     }else{
       flip = false;
-      patterns.speed = LED_PATTERN_SPEED*100+random(2000);
+      patterns.speed = LED_PATTERN_SPEED*100+SYS_Random(2000);
       return;
     }
   }else{
@@ -185,12 +180,12 @@ void LED_Portal( void ){
       step++;
     }else{
       flip = true;
-      patterns.speed = LED_PATTERN_SPEED*100+random(2000);
+      patterns.speed = LED_PATTERN_SPEED*100+SYS_Random(2000);
       return;
     }
   }
-  color1 = interpolateColors(&color1_start, &color1_endpt, step, LED_FD_STEPS);
-  color2 = interpolateColors(&color2_start, &color2_endpt, step, LED_FD_STEPS);
+  interpolateColors(&color1, &color1_start, &color1_endpt, step, LED_FD_STEPS);
+  interpolateColors(&color2, &color2_start, &color2_endpt, step, LED_FD_STEPS);
 
   // Output the result
   NEO_writeColor(0, color1.red, color1.green, color1.blue);
@@ -238,8 +233,8 @@ void LED_Cyberpunk( void ){
       flip = true;
     }
   }
-  cyan = interpolateColors(&cyan_start, &cyan_endpt, step, LED_FD_STEPS);
-  pink = interpolateColors(&pink_start, &pink_endpt, step, LED_FD_STEPS);
+  interpolateColors(&cyan, &cyan_start, &cyan_endpt, step, LED_FD_STEPS);
+  interpolateColors(&pink, &pink_start, &pink_endpt, step, LED_FD_STEPS);
 
   // Output the result
   NEO_writeColor(0, cyan.red, cyan.green, cyan.blue);

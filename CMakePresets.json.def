@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "MiniKeyboard_CH552",
+      "displayName": "MiniKeyboard CH552 (SDCC)",
+      "binaryDir": "${sourceDir}/build/minikeyboard_ch552",
+      "toolchainFile": "${sourceDir}/cmake/sdcc-ch552.cmake",
+      "cacheVariables": {
+        "PRJ_BOARD": "minikeyboard.pba001.ali4key.v01",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "MiniKeyboard_CH552", "configurePreset": "MiniKeyboard_CH552" },
+    { "name": "flash", "configurePreset": "MiniKeyboard_CH552", "targets": ["flash"] }
+  ]
+}

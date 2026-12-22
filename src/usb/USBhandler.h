@@ -2,8 +2,8 @@
 #define __USB_HANDLER_H__
 
 #include <stdint.h>
-#include "include/ch5xx.h"
-#include "include/ch5xx_usb.h"
+#include <ch5xx.h>
+#include <ch5xx_usb.h>
 #include "USBconstant.h"
 
 extern __xdata __at (EP0_ADDR) uint8_t  Ep0Buffer[];
@@ -49,6 +49,10 @@ extern "C" {
 #endif
 
 void USBInterrupt(void);
+
+// Endpoint 1 handlers, implemented in USBHIDKeyboard.c
+void USB_EP1_IN(void);
+void USB_EP1_OUT(void);
 void USBDeviceCfg();
 void USBDeviceIntCfg();
 void USBDeviceEndPointCfg();

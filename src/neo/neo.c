@@ -5,7 +5,7 @@
 */
 //Includes
 #include "neo.h"
-#include <WS2812.h>
+#include "ws2812.h"
 
 
 //Definitions

@@ -4,9 +4,9 @@
 
 ## Description
 
-Project of custom firmware for a 4-key macro keyboard from Aliexpress, utilizing the CH552 microcontroller to transform it into an AltCodes keyboard. 
+Custom firmware for a 4-key macro keyboard from Aliexpress, utilizing the CH552 microcontroller to transform it into an AltCodes keyboard. 
 
-![Ali_Keyboard](https://github.com/GBenG/4key_MiniKeyboard/raw/main/img/rd_1.jpg)
+![Ali_Keyboard](./docs/img/rd_1.jpg)
 
 For now I havn't written any external key sequence configurator, so you just need to hardcode your own sequences and build own *.hex
 
@@ -18,7 +18,7 @@ Added three backlight light patterns
 * **Cyberpunk style** - magenta vs cyan colors slow change
 * **Portal style** - orange vs cyan colors puls change
 
-![config](https://github.com/GBenG/4key_MiniKeyboard/raw/main/img/rd_patterns.png)
+![config](./docs/img/rd_patterns.png)
 
 To change the pattern, press and hold `BUTTON 1` until the pattern changes.
 
@@ -30,19 +30,57 @@ To enter bootloader mode, press and hold `BUTTON 4` until the backlight changes 
 
 ## Build
 
-Project simply use Arduino IDE
+The firmware is plain C, built with [SDCC](https://sdcc.sourceforge.net/) and CMake.
 
-1. Install the Arduino IDE
-2. Add CH552G Board:
-   - Use this inctruction https://github.com/DeqingSun/ch55xduino
-3. Open the project.
-   - Set next config in Tools tab:
-   - ![config](https://github.com/GBenG/4key_MiniKeyboard/raw/main/img/rd_2.jpg)
-4. Compile the project
-5. Set the keyboard in bootloader mode:
-   - ![config](https://github.com/GBenG/4key_MiniKeyboard/raw/main/img/rd_3.jpg)
-6. Flash the project
+### Requirements
 
+- SDCC 4.2+
+- CMake 3.20+
+- Python 3
+- Ninja (or any other CMake generator)
+- ch55xtool (`pip install ch55xtool`) or wchisp for flashing
+
+If SDCC is not on `PATH` on Windows, add `-DSDCC_ROOT="C:/Program Files/SDCC"`.
+
+### Build
+
+```sh
+python3 scripts/generate_presets.py --generator Ninja   # once: creates CMakePresets.json
+cmake --preset MiniKeyboard_CH552
+cmake --build --preset MiniKeyboard_CH552
+```
+
+Outputs in `build/minikeyboard_ch552/`
+
+Build prints flash and XRAM usage
+
+### Flash
+
+1. Put the keyboard into bootloader mode: long press on the bootloader key (see [Bootloader](#bootloader)),
+   or as shown in the picture:
+   - ![config](./platforms/CH552/minikeyboard.pba001.ali4key.v01/hw/docs/bootloader_pads.jpg)
+2. Run:
+
+```sh
+cmake --build --preset flash
+```
+
+`FLASH_TOOL` selects the uploader: `ch55xtool` (default, flashes the `.bin`) or `wchisp` (flashes the `.hex`):
+
+```sh
+cmake --preset MiniKeyboard_CH552 -DFLASH_TOOL=wchisp
+```
+
+On Windows the bootloader device needs the WinUSB driver for these tools (install it once with [Zadig](https://zadig.akeo.ie/)).
+
+### Build options
+
+- `F_CPU` - clock, 32/24/16/12 MHz, default 24 (24 MHz and up need 5 V)
+- `USER_USB_RAM` - XRAM for USB buffers, default 148
+- `FLASH_TOOL` - `ch55xtool` (default) or `wchisp`
+- `SDCC_ROOT` - SDCC folder, if not on `PATH`
+
+---
 
 ## Pinout
 
@@ -52,11 +90,9 @@ Project simply use Arduino IDE
 - BUTTON 4: P1.1
 - NEO LEDS: P3.4
 
-
 ## Datasheet
 
-- [CH552DS1_en.pdf](https://github.com/GBenG/4key_MiniKeyboard/raw/main/Datasheet/CH552DS1_en.pdf)
-
+- [CH552DS1_en.pdf](./platforms/CH552/minikeyboard.pba001.ali4key.v01/hw/docs/CH552DS1_en.pdf)
 
 ## Resources
 

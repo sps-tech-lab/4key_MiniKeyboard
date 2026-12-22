@@ -1,9 +1,11 @@
 #include <stdint.h>
 #include <stdbool.h>
-#include "include/ch5xx.h"
-#include "include/ch5xx_usb.h"
+#include <ch5xx.h>
+#include <ch5xx_usb.h>
 #include "USBconstant.h"
 #include "USBhandler.h"
+#include "USBHIDKeyboard.h"
+#include "system.h"
 
 extern __xdata __at (EP0_ADDR) uint8_t  Ep0Buffer[];
 extern __xdata __at (EP1_ADDR) uint8_t  Ep1Buffer[];
@@ -148,7 +150,6 @@ __code uint8_t _asciimap[128] =
 
 typedef void( *pTaskFn)( void );
 
-void delayMicroseconds(uint16_t us);
 
 void USBInit(){
     USBDeviceCfg();                                                       //Device mode configuration
@@ -176,13 +177,10 @@ void USB_EP1_OUT(){
 }
 
 uint8_t USB_EP1_send(){
-    uint16_t waitWriteCount = 0;
-    
-    waitWriteCount = 0;
+    uint16_t start = SYS_Millis();
+
     while (UpPoint1_Busy){//wait for 250ms or give up
-        waitWriteCount++;
-        delayMicroseconds(5);   
-        if (waitWriteCount>=50000) return 0;
+        if ((uint16_t)(SYS_Millis() - start) >= 250) return 0;
     }
     
     for (uint8_t i=0;i<sizeof(HIDKey);i++){                                  //load data for upload
@@ -284,6 +282,7 @@ uint8_t Keyboard_getLEDStatus(){
 }
 
 uint8_t Keyboard_click( uint8_t key ){
-    Keyboard_press(key);
+    uint8_t p = Keyboard_press(key);
     Keyboard_release(key);
+    return p;
 }
